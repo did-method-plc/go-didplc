@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -74,6 +75,46 @@ func TestHandleDIDDoc(t *testing.T) {
 	assert.Contains(t, doc.AlsoKnownAs, "at://test.example.com")
 	assert.NotEmpty(t, doc.VerificationMethod)
 	assert.NotEmpty(t, doc.Service)
+}
+
+// A DID whose operation carries an Ed25519 verification method (added by an
+// app, next to the atproto key) is served like any other, not with a 500.
+func TestHandleDIDDoc_Ed25519VerificationMethod(t *testing.T) {
+	handler, store := newTestServer(t)
+	ctx := context.Background()
+
+	priv, pubKey := generateKey(t)
+	genesis := &didplc.RegularOp{
+		Type:         "plc_operation",
+		RotationKeys: []string{pubKey},
+		VerificationMethods: map[string]string{
+			"atproto": pubKey,
+			// The Ed25519 example key from the did:key spec.
+			"pbk-ed:test.example.com": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+		},
+		AlsoKnownAs: []string{"at://test.example.com"},
+		Services: map[string]didplc.OpService{
+			"atproto_pds": {
+				Type:     "AtprotoPersonalDataServer",
+				Endpoint: "https://pds.example.com",
+			},
+		},
+	}
+	require.NoError(t, genesis.Sign(priv))
+	did, err := genesis.DID()
+	require.NoError(t, err)
+	commitGenesis(t, ctx, store, genesis, did, time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC))
+
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, httptest.NewRequest("GET", "/"+did, nil))
+
+	require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+	var doc didplc.Doc
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &doc))
+	assert.ElementsMatch(t, []didplc.DocVerificationMethod{
+		{ID: did + "#atproto", Type: "Multikey", Controller: did, PublicKeyMultibase: strings.TrimPrefix(pubKey, "did:key:")},
+		{ID: did + "#pbk-ed:test.example.com", Type: "Multikey", Controller: did, PublicKeyMultibase: "z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"},
+	}, doc.VerificationMethod)
 }
 
 func TestHandleDIDDoc_NotFound(t *testing.T) {
