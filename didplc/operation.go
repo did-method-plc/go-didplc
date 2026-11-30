@@ -249,15 +249,11 @@ func (op *RegularOp) Doc(did string) (Doc, error) {
 	}
 	vm := []DocVerificationMethod{}
 	for name, didKey := range op.VerificationMethods {
-		pub, err := atcrypto.ParsePublicDIDKey(didKey)
-		if err != nil {
-			return Doc{}, err
-		}
 		vm = append(vm, DocVerificationMethod{
 			ID:                 did + "#" + name,
 			Type:               "Multikey",
 			Controller:         did,
-			PublicKeyMultibase: pub.Multibase(),
+			PublicKeyMultibase: docKeyMultibase(didKey),
 		})
 	}
 	doc := Doc{
@@ -267,6 +263,19 @@ func (op *RegularOp) Doc(did string) (Doc, error) {
 		Service:            svc,
 	}
 	return doc, nil
+}
+
+// docKeyMultibase is a verification method's key as the DID document shows it.
+// Keys atcrypto can't parse, such as the Ed25519 keys some apps add next to
+// the atproto key, are passed through without their "did:key:" prefix, the
+// way the reference implementation does, instead of failing the whole
+// document.
+func docKeyMultibase(didKey string) string {
+	pub, err := atcrypto.ParsePublicDIDKey(didKey)
+	if err != nil {
+		return strings.TrimPrefix(didKey, "did:key:")
+	}
+	return pub.Multibase()
 }
 
 func (op *RegularOp) EquivalentRotationKeys() []string {

@@ -191,3 +191,66 @@ func TestCreatePLC(t *testing.T) {
 	_, err = op.Doc(did)
 	assert.NoError(err)
 }
+
+// Apps add verification methods of their own next to "atproto", some with key
+// types atcrypto can't parse, such as Ed25519. The DID document keeps them
+// as they are, the way the reference implementation (plc.directory) does,
+// instead of failing for the whole DID.
+func TestDocKeepsUnparsableVerificationMethods(t *testing.T) {
+	assert := assert.New(t)
+
+	priv, err := atcrypto.GeneratePrivateKeyK256()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pub, err := priv.PublicKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The Ed25519 example key from the did:key spec.
+	ed25519Key := "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
+	op := RegularOp{
+		Type:         "plc_operation",
+		RotationKeys: []string{pub.DIDKey()},
+		VerificationMethods: map[string]string{
+			"atproto":                   pub.DIDKey(),
+			"pbk-ed:handle.example.com": ed25519Key,
+			"custom":                    "not-a-did-key",
+		},
+		AlsoKnownAs: []string{"at://handle.example.com"},
+		Services: map[string]OpService{
+			"atproto_pds": OpService{
+				Type:     "AtprotoPersonalDataServer",
+				Endpoint: "https://pds.example.com",
+			},
+		},
+	}
+	assert.NoError(op.Sign(priv))
+	did, err := op.DID()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	doc, err := op.Doc(did)
+	if err != nil {
+		t.Fatalf("Doc failed on a key type it can't parse: %v", err)
+	}
+	methods := map[string]DocVerificationMethod{}
+	for _, vm := range doc.VerificationMethod {
+		methods[vm.ID] = vm
+	}
+	assert.Len(methods, 3)
+	assert.Equal(DocVerificationMethod{
+		ID:                 did + "#atproto",
+		Type:               "Multikey",
+		Controller:         did,
+		PublicKeyMultibase: pub.Multibase(),
+	}, methods[did+"#atproto"])
+	assert.Equal(DocVerificationMethod{
+		ID:                 did + "#pbk-ed:handle.example.com",
+		Type:               "Multikey",
+		Controller:         did,
+		PublicKeyMultibase: "z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+	}, methods[did+"#pbk-ed:handle.example.com"])
+	assert.Equal("not-a-did-key", methods[did+"#custom"].PublicKeyMultibase)
+}
