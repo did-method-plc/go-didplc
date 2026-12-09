@@ -6,6 +6,10 @@
 
 DID PLC is a self-authenticating [DID](https://www.w3.org/TR/did-core/) which is strongly-consistent, recoverable, and allows for key rotation. See <https://web.plc.directory> for details.
 
+## Requirements
+
+Go 1.27 or later: ML-DSA rotation keys use the standard library's `crypto/mldsa`. FIPS builds need FIPS 140-3 module v1.26.0 or later; the certified module v1.0.0 (`GOFIPS140=v1.0.0`) has no ML-DSA, and `plc-replica` refuses to start under it.
+
 ## License
 
 This project is dual-licensed under MIT and Apache 2.0 terms:

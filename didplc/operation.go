@@ -13,6 +13,7 @@ import (
 
 	"github.com/ipfs/go-cid"
 	cbor "github.com/ipfs/go-ipld-cbor"
+	"github.com/mr-tron/base58"
 )
 
 // Interface implemented by all operation types.
@@ -209,6 +210,17 @@ func verifySigOp(op Operation, pub atcrypto.PublicKey, sig *string) error {
 	if err != nil {
 		return err
 	}
+	// A rotation key set can mix ECDSA and ML-DSA keys, so a signature whose
+	// length doesn't fit the key type is a non-match, letting
+	// VerifySignatureAny try the next key. (atcrypto's P-256 verifier returns a
+	// distinct error for non-64-byte signatures, which would otherwise abort
+	// the search.)
+	switch pub.(type) {
+	case *atcrypto.PublicKeyK256, *atcrypto.PublicKeyP256:
+		if len(sigBytes) != 64 {
+			return atcrypto.ErrInvalidSignature
+		}
+	}
 	return pub.HashAndVerify(b, sigBytes)
 }
 
@@ -219,7 +231,7 @@ func VerifySignatureAny(op Operation, didKeys []string) (int, error) {
 		return -1, fmt.Errorf("no keys to verify against")
 	}
 	for idx, dk := range didKeys {
-		pub, err := atcrypto.ParsePublicDIDKey(dk)
+		pub, err := ParseRotationKey(dk)
 		if err != nil {
 			return -1, err
 		}
@@ -249,7 +261,7 @@ func (op *RegularOp) Doc(did string) (Doc, error) {
 	}
 	vm := []DocVerificationMethod{}
 	for name, didKey := range op.VerificationMethods {
-		pub, err := atcrypto.ParsePublicDIDKey(didKey)
+		mb, err := docMultibase(didKey)
 		if err != nil {
 			return Doc{}, err
 		}
@@ -257,7 +269,7 @@ func (op *RegularOp) Doc(did string) (Doc, error) {
 			ID:                 did + "#" + name,
 			Type:               "Multikey",
 			Controller:         did,
-			PublicKeyMultibase: pub.Multibase(),
+			PublicKeyMultibase: mb,
 		})
 	}
 	doc := Doc{
@@ -267,6 +279,24 @@ func (op *RegularOp) Doc(did string) (Doc, error) {
 		Service:            svc,
 	}
 	return doc, nil
+}
+
+// docMultibase returns the publicKeyMultibase for a verification method. Spec
+// v0.2 allows any syntactically valid did:key there, so a key type atcrypto
+// cannot parse (x25519, ML-KEM, ...) is rendered as its raw multibase string,
+// matching the TypeScript reference implementation.
+func docMultibase(didKey string) (string, error) {
+	if pub, err := atcrypto.ParsePublicDIDKeyWithMLDSA(didKey); err == nil {
+		return pub.Multibase(), nil
+	}
+	if !strings.HasPrefix(didKey, "did:key:z") {
+		return "", fmt.Errorf("verification method is not a did:key: %s", didKey)
+	}
+	mb := strings.TrimPrefix(didKey, "did:key:")
+	if b, err := base58.Decode(mb[1:]); err != nil || len(b) == 0 {
+		return "", fmt.Errorf("verification method did:key is not valid base58btc: %s", didKey)
+	}
+	return mb, nil
 }
 
 func (op *RegularOp) EquivalentRotationKeys() []string {

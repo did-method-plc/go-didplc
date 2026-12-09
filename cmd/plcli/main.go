@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/mldsa"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -81,7 +82,7 @@ func main() {
 			Flags: []cli.Flag{
 				&cli.StringFlag{
 					Name:  "type",
-					Usage: "key type; one of 'K-256' or 'P-256'",
+					Usage: "key type; one of 'K-256', 'P-256', 'ML-DSA-44' or 'ML-DSA-65'",
 					Value: "K-256",
 				},
 			},
@@ -172,7 +173,7 @@ func runSubmit(ctx context.Context, cmd *cli.Command) error {
 		if privStr == "" {
 			return fmt.Errorf("operation is not signed and no privte key provided")
 		}
-		priv, err := atcrypto.ParsePrivateMultibase(privStr)
+		priv, err := didplc.ParsePrivateRotationKey(privStr)
 		if err != nil {
 			return err
 		}
@@ -187,6 +188,10 @@ func runSubmit(ctx context.Context, cmd *cli.Command) error {
 		if err != nil {
 			return err
 		}
+	}
+
+	if err := didplc.CheckOperationSize(op); err != nil {
+		return err
 	}
 
 	if err := c.Submit(ctx, did_string, op); err != nil {
@@ -299,6 +304,18 @@ func runKeyGen(ctx context.Context, cmd *cli.Command) error {
 			return err
 		}
 		fmt.Println(privkey.Multibase())
+	case "ML-DSA-44", "MLDSA44", "mldsa44":
+		privkey, err := atcrypto.GeneratePrivateKeyMLDSA(mldsa.MLDSA44())
+		if err != nil {
+			return err
+		}
+		fmt.Println(privkey.Multibase())
+	case "ML-DSA-65", "MLDSA65", "mldsa65":
+		privkey, err := atcrypto.GeneratePrivateKeyMLDSA(mldsa.MLDSA65())
+		if err != nil {
+			return err
+		}
+		fmt.Println(privkey.Multibase())
 	default:
 		return fmt.Errorf("unknown key type: %s", t)
 	}
@@ -310,7 +327,7 @@ func runDerivePubkey(ctx context.Context, cmd *cli.Command) error {
 	if privStr == "" {
 		return fmt.Errorf("private key is required")
 	}
-	privkey, err := atcrypto.ParsePrivateMultibase(privStr)
+	privkey, err := didplc.ParsePrivateRotationKey(privStr)
 	if err != nil {
 		return err
 	}

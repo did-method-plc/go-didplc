@@ -8,6 +8,7 @@ import (
 	"os"
 	"runtime"
 
+	"github.com/did-method-plc/go-didplc/didplc"
 	"github.com/did-method-plc/go-didplc/replica"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/urfave/cli/v3"
@@ -117,6 +118,11 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	}
 	logger := slog.New(handler)
 	slog.SetDefault(logger)
+
+	// fail at startup rather than reject every valid ML-DSA op during ingest
+	if err := didplc.MLDSAAvailable(); err != nil {
+		return err
+	}
 
 	if numWorkers <= 0 {
 		numWorkers = runtime.NumCPU()

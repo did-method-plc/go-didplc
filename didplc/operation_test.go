@@ -24,6 +24,14 @@ var VALID_LOG_PATHS = [...]string{
 	"../testdata/log_nullification_at_exactly_72h.json",
 	"../testdata/log_nullified_tombstone.json",
 	"../testdata/log_tombstone.json",
+	"../testdata/log_mldsa44.json",
+	"../testdata/log_mldsa65.json",
+	"../testdata/log_mldsa_nullification.json",
+	"../testdata/log_mldsa_mixed_p256.json",
+	"../testdata/log_mldsa44_ts_signed.json", // signed by the TS reference implementation, incl. hedged signatures and an ML-DSA tombstone
+	"../testdata/log_mldsa65_ts_signed.json",
+	"../testdata/log_mldsa44_ts_nullification.json",
+	"../testdata/log_mldsa65_ts_nullification.json",
 }
 
 var INVALID_LOG_PATHS = [...]string{
@@ -37,6 +45,10 @@ var INVALID_LOG_PATHS = [...]string{
 	"../testdata/log_invalid_nullification_too_slow.json",
 	"../testdata/log_invalid_update_nullified.json",
 	"../testdata/log_invalid_update_tombstoned.json",
+	"../testdata/log_invalid_mldsa_sig.json",
+	"../testdata/log_invalid_mldsa87_key.json",
+	"../testdata/log_invalid_mldsa_sig_hint.json",
+	"../testdata/log_invalid_mldsa_sig_trailing.json",
 }
 
 func loadTestLogEntries(t *testing.T, p string) []LogEntry {
