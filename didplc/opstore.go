@@ -8,6 +8,26 @@ import (
 	"time"
 )
 
+// MaxOperationSize is the maximum size of a newly submitted signed operation,
+// in bytes of DAG-CBOR.
+// Sized to fit post-quantum keys and signatures: an operation with two
+// ML-DSA-65 rotation keys, one K-256 rotation key, an ML-KEM-1024
+// verification method and an ML-DSA-65 signature comes to about 12.4 KB.
+//
+// This is an admission rule for new operations (see CheckOperationSize), not
+// a log-validity rule: VerifyOperation does not apply it, so operations the
+// directory accepted under earlier limits still verify.
+const MaxOperationSize = 14000
+
+// CheckOperationSize returns an error if the signed operation is larger than
+// MaxOperationSize. Call it before submitting a new operation to a directory.
+func CheckOperationSize(op Operation) error {
+	if size := len(op.SignedCBORBytes()); size > MaxOperationSize {
+		return fmt.Errorf("%w: operation is %d bytes, larger than the %d byte limit", ErrInvalidOperation, size, MaxOperationSize)
+	}
+	return nil
+}
+
 var (
 	// May be returned by GetAllEntries if unsupported by an implementation
 	ErrNotImplemented = errors.New("not implemented")
