@@ -73,7 +73,7 @@ require (
 	go.yaml.in/yaml/v2 v2.4.3 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
-	golang.org/x/net v0.59.0 // indirect
+	golang.org/x/net v0.60.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
 	golang.org/x/xerrors v0.0.0-20240903120638-7835f813f4da // indirect
@@ -83,3 +83,11 @@ require (
 	google.golang.org/protobuf v1.36.12 // indirect
 	lukechampine.com/blake3 v1.4.1 // indirect
 )
+
+// Temporary, do not merge or tag with this replace: ML-DSA support in
+// atcrypto comes from fil-forge/indigo branch hannahhoward/mldsa (the head of
+// bluesky-social/indigo#1588). The fork keeps the module path
+// github.com/bluesky-social/indigo. A replace applies only when go-didplc is
+// the main module, so importers must add the same line. When #1588 merges,
+// set the indigo require above to the merge commit and delete this block.
+replace github.com/bluesky-social/indigo => github.com/fil-forge/indigo v0.0.0-20261209051449-997abf508b0a

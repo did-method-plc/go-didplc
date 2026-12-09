@@ -27,7 +27,7 @@ import (
 var genMLDSAVectors = flag.Bool("gen-mldsa-vectors", false, "regenerate the ML-DSA test vectors in ../testdata")
 
 // signs with deterministic ML-DSA, so generated vectors are reproducible
-type detMLDSA struct{ *PrivateKeyMLDSA }
+type detMLDSA struct{ *atcrypto.PrivateKeyMLDSA }
 
 func (k detMLDSA) HashAndSign(content []byte) ([]byte, error) {
 	return k.SignDeterministic(content)

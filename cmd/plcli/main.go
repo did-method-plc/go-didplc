@@ -173,7 +173,7 @@ func runSubmit(ctx context.Context, cmd *cli.Command) error {
 		if privStr == "" {
 			return fmt.Errorf("operation is not signed and no privte key provided")
 		}
-		priv, err := didplc.ParsePrivateMultibase(privStr)
+		priv, err := didplc.ParsePrivateRotationKey(privStr)
 		if err != nil {
 			return err
 		}
@@ -305,13 +305,13 @@ func runKeyGen(ctx context.Context, cmd *cli.Command) error {
 		}
 		fmt.Println(privkey.Multibase())
 	case "ML-DSA-44", "MLDSA44", "mldsa44":
-		privkey, err := didplc.GeneratePrivateKeyMLDSA(mldsa.MLDSA44())
+		privkey, err := atcrypto.GeneratePrivateKeyMLDSA(mldsa.MLDSA44())
 		if err != nil {
 			return err
 		}
 		fmt.Println(privkey.Multibase())
 	case "ML-DSA-65", "MLDSA65", "mldsa65":
-		privkey, err := didplc.GeneratePrivateKeyMLDSA(mldsa.MLDSA65())
+		privkey, err := atcrypto.GeneratePrivateKeyMLDSA(mldsa.MLDSA65())
 		if err != nil {
 			return err
 		}
@@ -327,7 +327,7 @@ func runDerivePubkey(ctx context.Context, cmd *cli.Command) error {
 	if privStr == "" {
 		return fmt.Errorf("private key is required")
 	}
-	privkey, err := didplc.ParsePrivateMultibase(privStr)
+	privkey, err := didplc.ParsePrivateRotationKey(privStr)
 	if err != nil {
 		return err
 	}

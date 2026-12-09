@@ -22,8 +22,8 @@ func testSeed(label string) []byte {
 	return h[:]
 }
 
-func testMLDSAKey(t testing.TB, params mldsa.Parameters, label string) *PrivateKeyMLDSA {
-	priv, err := ParsePrivateSeedMLDSA(params, testSeed(label))
+func testMLDSAKey(t testing.TB, params mldsa.Parameters, label string) *atcrypto.PrivateKeyMLDSA {
+	priv, err := atcrypto.ParsePrivateBytesMLDSA(params, testSeed(label))
 	require.NoError(t, err)
 	return priv
 }
@@ -48,9 +48,14 @@ func testOp(rotationKeys ...string) *RegularOp {
 	return &op
 }
 
+// multibase (base58btc) string with an arbitrary multicodec prefix and key bytes
+func rawMultibase(prefix, key []byte) string {
+	return "z" + base58.Encode(append(append([]byte{}, prefix...), key...))
+}
+
 // did:key with an arbitrary multicodec prefix and key bytes
 func rawDIDKey(prefix, key []byte) string {
-	return "did:key:z" + base58.Encode(append(append([]byte{}, prefix...), key...))
+	return "did:key:" + rawMultibase(prefix, key)
 }
 
 func TestMLDSASignVerifyRoundTrip(t *testing.T) {
@@ -60,14 +65,14 @@ func TestMLDSASignVerifyRoundTrip(t *testing.T) {
 			didKey := didKeyOf(t, priv)
 
 			// the did:key parses back to an equal ML-DSA key
-			pub, err := ParsePublicDIDKey(didKey)
+			pub, err := ParseRotationKey(didKey)
 			require.NoError(t, err)
 			privPub, _ := priv.PublicKey()
 			assert.True(t, pub.Equal(privPub))
 			assert.Equal(t, didKey, pub.DIDKey())
 
 			// the private key multibase round-trips (used by plcli)
-			privParsed, err := ParsePrivateMultibase(priv.Multibase())
+			privParsed, err := ParsePrivateRotationKey(priv.Multibase())
 			require.NoError(t, err)
 			assert.True(t, priv.Equal(privParsed))
 
@@ -100,24 +105,26 @@ func TestMLDSARejectsWrongLengthKeys(t *testing.T) {
 		params mldsa.Parameters
 		prefix []byte
 	}{
-		{mldsa.MLDSA44(), mcMLDSA44Pub},
-		{mldsa.MLDSA65(), mcMLDSA65Pub},
+		{mldsa.MLDSA44(), []byte{0x90, 0x24}}, // mldsa-44-pub, 0x1210
+		{mldsa.MLDSA65(), []byte{0x91, 0x24}}, // mldsa-65-pub, 0x1211
 	}
 	for _, c := range cases {
-		key := testMLDSAKey(t, c.params, c.params.String()).priv.PublicKey().Bytes()
-		_, err := ParsePublicDIDKey(rawDIDKey(c.prefix, key[:len(key)-1]))
+		pub, err := testMLDSAKey(t, c.params, c.params.String()).PublicKey()
+		require.NoError(t, err)
+		key := pub.Bytes()
+		_, err = ParseRotationKey(rawDIDKey(c.prefix, key[:len(key)-1]))
 		assert.Error(t, err, "short %s key", c.params)
-		_, err = ParsePublicDIDKey(rawDIDKey(c.prefix, append(key, 0)))
+		_, err = ParseRotationKey(rawDIDKey(c.prefix, append(key, 0)))
 		assert.Error(t, err, "long %s key", c.params)
 	}
 
 	// ML-DSA-87 (mldsa-87-pub, 0x1212) is not an allowed rotation key type
 	priv87, err := mldsa.NewPrivateKey(mldsa.MLDSA87(), testSeed("mldsa87"))
 	require.NoError(t, err)
-	_, err = ParsePublicDIDKey(rawDIDKey([]byte{0x92, 0x24}, priv87.PublicKey().Bytes()))
-	assert.Error(t, err)
-	_, err = ParsePrivateSeedMLDSA(mldsa.MLDSA87(), testSeed("mldsa87"))
-	assert.Error(t, err)
+	_, err = ParseRotationKey(rawDIDKey([]byte{0x92, 0x24}, priv87.PublicKey().Bytes()))
+	assert.ErrorContains(t, err, "did:plc rotation key")
+	_, err = ParsePrivateRotationKey(rawMultibase([]byte{0x9c, 0x26}, testSeed("mldsa87")))
+	assert.ErrorContains(t, err, "did:plc rotation key")
 }
 
 func TestMLDSARejectsBadSignatures(t *testing.T) {
@@ -128,7 +135,7 @@ func TestMLDSARejectsBadSignatures(t *testing.T) {
 
 	for _, tc := range []struct {
 		name string
-		priv *PrivateKeyMLDSA
+		priv *atcrypto.PrivateKeyMLDSA
 		pub  atcrypto.PublicKey
 	}{
 		{"ML-DSA-44", priv44, pub44},

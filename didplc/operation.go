@@ -231,7 +231,7 @@ func VerifySignatureAny(op Operation, didKeys []string) (int, error) {
 		return -1, fmt.Errorf("no keys to verify against")
 	}
 	for idx, dk := range didKeys {
-		pub, err := ParsePublicDIDKey(dk)
+		pub, err := ParseRotationKey(dk)
 		if err != nil {
 			return -1, err
 		}
@@ -282,11 +282,11 @@ func (op *RegularOp) Doc(did string) (Doc, error) {
 }
 
 // docMultibase returns the publicKeyMultibase for a verification method. Spec
-// v0.2 allows any syntactically valid did:key there, so a key type this package
-// cannot parse (x25519, ML-KEM, ML-DSA-87, ...) is rendered as its raw
-// multibase string, matching the TypeScript reference implementation.
+// v0.2 allows any syntactically valid did:key there, so a key type atcrypto
+// cannot parse (x25519, ML-KEM, ...) is rendered as its raw multibase string,
+// matching the TypeScript reference implementation.
 func docMultibase(didKey string) (string, error) {
-	if pub, err := ParsePublicDIDKey(didKey); err == nil {
+	if pub, err := atcrypto.ParsePublicDIDKeyWithMLDSA(didKey); err == nil {
 		return pub.Multibase(), nil
 	}
 	if !strings.HasPrefix(didKey, "did:key:z") {
