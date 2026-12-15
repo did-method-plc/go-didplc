@@ -2,7 +2,8 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"io"
 	"log/slog"
@@ -126,7 +127,7 @@ func runResolve(ctx context.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	jsonBytes, err := json.MarshalIndent(&doc, "", "  ")
+	jsonBytes, err := json.Marshal(&doc, jsontext.WithIndent("  "))
 	if err != nil {
 		return err
 	}
@@ -225,7 +226,7 @@ func runOpLog(ctx context.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	jsonBytes, err := json.MarshalIndent(&entries, "", "  ")
+	jsonBytes, err := json.Marshal(&entries, jsontext.WithIndent("  "))
 	if err != nil {
 		return err
 	}
@@ -261,7 +262,7 @@ func runAuditLog(ctx context.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	jsonBytes, err := json.MarshalIndent(&entries, "", "  ")
+	jsonBytes, err := json.Marshal(&entries, jsontext.WithIndent("  "))
 	if err != nil {
 		return err
 	}

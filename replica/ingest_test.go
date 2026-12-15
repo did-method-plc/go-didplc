@@ -2,7 +2,8 @@ package replica
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"io"
 	"log/slog"
@@ -137,12 +138,12 @@ func makeExportEntryJSON(t *testing.T, did, cid string, seq int64, createdAt tim
 	require.NoError(t, err)
 
 	wrapper := struct {
-		DID       string          `json:"did"`
-		CID       string          `json:"cid"`
-		Seq       int64           `json:"seq"`
-		CreatedAt string          `json:"createdAt"`
-		Operation json.RawMessage `json:"operation"`
-		Type      string          `json:"type"`
+		DID       string         `json:"did"`
+		CID       string         `json:"cid"`
+		Seq       int64          `json:"seq"`
+		CreatedAt string         `json:"createdAt"`
+		Operation jsontext.Value `json:"operation"`
+		Type      string         `json:"type"`
 	}{
 		DID:       did,
 		CID:       cid,

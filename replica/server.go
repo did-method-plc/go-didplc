@@ -2,7 +2,7 @@ package replica
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -132,7 +132,7 @@ func (s *Server) writeJSON(w http.ResponseWriter, contentType string, v any, ext
 func (s *Server) writeJSONError(w http.ResponseWriter, message string, status int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	if err := json.NewEncoder(w).Encode(map[string]string{"message": message}); err != nil {
+	if err := json.MarshalWrite(w, map[string]string{"message": message}); err != nil {
 		s.logger.Error("failed to encode error response", "err", err)
 	}
 }

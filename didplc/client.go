@@ -3,7 +3,7 @@ package didplc
 import (
 	"bytes"
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -81,9 +81,10 @@ func (c *Client) Resolve(ctx context.Context, did string) (*Doc, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer resp.Body.Close()
 
 	var doc Doc
-	if err := json.NewDecoder(resp.Body).Decode(&doc); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &doc); err != nil {
 		return nil, fmt.Errorf("failed parse of did:plc document JSON: %w", err)
 	}
 	return &doc, nil
@@ -126,6 +127,7 @@ func (c *Client) Submit(ctx context.Context, did string, op Operation) error {
 	if resp.StatusCode != http.StatusOK {
 		return processErrorResponse(resp, "failed did:plc operation submission")
 	}
+	resp.Body.Close()
 
 	return nil
 }
@@ -140,9 +142,10 @@ func (c *Client) OpLog(ctx context.Context, did string) ([]OpEnum, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer resp.Body.Close()
 
 	var entries []OpEnum
-	if err := json.NewDecoder(resp.Body).Decode(&entries); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &entries); err != nil {
 		return nil, fmt.Errorf("failed parse of did:plc op log JSON: %w", err)
 	}
 	return entries, nil
@@ -158,9 +161,10 @@ func (c *Client) AuditLog(ctx context.Context, did string) ([]LogEntry, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer resp.Body.Close()
 
 	var entries []LogEntry
-	if err := json.NewDecoder(resp.Body).Decode(&entries); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &entries); err != nil {
 		return nil, fmt.Errorf("failed parse of did:plc audit log JSON: %w", err)
 	}
 	return entries, nil
