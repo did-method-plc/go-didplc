@@ -10,7 +10,6 @@ import (
 
 	"github.com/did-method-plc/go-didplc/didplc"
 	"github.com/did-method-plc/go-didplc/didplc/crypto"
-	"github.com/did-method-plc/go-didplc/didplc/syntax"
 
 	"github.com/urfave/cli/v3"
 )
@@ -113,7 +112,7 @@ func runResolve(ctx context.Context, cmd *cli.Command) error {
 		return fmt.Errorf("need to provide DID as an argument")
 	}
 
-	did, err := syntax.ParseDID(s)
+	did, err := didplc.ParseDID(s)
 	if err != nil {
 		return err
 	}
@@ -122,7 +121,7 @@ func runResolve(ctx context.Context, cmd *cli.Command) error {
 		DirectoryURL: cmd.String("plc-host"),
 		UserAgent:    PLCLI_USER_AGENT,
 	}
-	doc, err := c.Resolve(ctx, did.String())
+	doc, err := c.Resolve(ctx, did)
 	if err != nil {
 		return err
 	}
@@ -160,11 +159,10 @@ func runSubmit(ctx context.Context, cmd *cli.Command) error {
 		// else, did string will be computed after signing
 	} else {
 		// it's already a string, but we round-trip it to make sure it's well-formed
-		parsed_did, err := syntax.ParseDID(s)
+		did_string, err = didplc.ParseDID(s)
 		if err != nil {
 			return err
 		}
-		did_string = parsed_did.String()
 	}
 
 	if !op.IsSigned() {
@@ -203,7 +201,7 @@ func fetchOplog(ctx context.Context, cmd *cli.Command) ([]didplc.OpEnum, error) 
 		return nil, fmt.Errorf("need to provide DID as an argument")
 	}
 
-	did, err := syntax.ParseDID(s)
+	did, err := didplc.ParseDID(s)
 	if err != nil {
 		return nil, err
 	}
@@ -212,7 +210,7 @@ func fetchOplog(ctx context.Context, cmd *cli.Command) ([]didplc.OpEnum, error) 
 		DirectoryURL: cmd.String("plc-host"),
 		UserAgent:    PLCLI_USER_AGENT,
 	}
-	entries, err := c.OpLog(ctx, did.String())
+	entries, err := c.OpLog(ctx, did)
 	if err != nil {
 		return nil, err
 	}
@@ -239,7 +237,7 @@ func fetchAuditlog(ctx context.Context, cmd *cli.Command) ([]didplc.LogEntry, er
 		return nil, fmt.Errorf("need to provide DID as an argument")
 	}
 
-	did, err := syntax.ParseDID(s)
+	did, err := didplc.ParseDID(s)
 	if err != nil {
 		return nil, err
 	}
@@ -248,7 +246,7 @@ func fetchAuditlog(ctx context.Context, cmd *cli.Command) ([]didplc.LogEntry, er
 		DirectoryURL: cmd.String("plc-host"),
 		UserAgent:    PLCLI_USER_AGENT,
 	}
-	entries, err := c.AuditLog(ctx, did.String())
+	entries, err := c.AuditLog(ctx, did)
 	if err != nil {
 		return nil, err
 	}

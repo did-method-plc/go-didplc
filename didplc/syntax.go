@@ -62,3 +62,39 @@ func datetimeNow() string {
 	t := time.Now().UTC()
 	return t.Format(datetimeLayout)
 }
+
+var didRegex = regexp.MustCompile(`^did:[a-z]+:[a-zA-Z0-9._:%-]*[a-zA-Z0-9._-]$`)
+
+func isASCIIAlphaNum(c rune) bool {
+	if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') {
+		return true
+	}
+	return false
+}
+
+func ParseDID(raw string) (string, error) {
+	// fast-path for did:plc, avoiding regex
+	if len(raw) == 32 && strings.HasPrefix(raw, "did:plc:") {
+		// NOTE: this doesn't really check base32, just broader alphanumberic. might pass invalid PLC DIDs, but they still have overall valid DID syntax
+		isPlc := true
+		for _, c := range raw[8:32] {
+			if !isASCIIAlphaNum(c) {
+				isPlc = false
+				break
+			}
+		}
+		if isPlc {
+			return raw, nil
+		}
+	}
+	if raw == "" {
+		return "", errors.New("expected DID, got empty string")
+	}
+	if len(raw) > 2*1024 {
+		return "", errors.New("DID is too long (2048 chars max)")
+	}
+	if !didRegex.MatchString(raw) {
+		return "", errors.New("DID syntax didn't validate via regex")
+	}
+	return raw, nil
+}

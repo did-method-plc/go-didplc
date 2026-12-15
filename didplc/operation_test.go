@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/did-method-plc/go-didplc/didplc/crypto"
-	"github.com/did-method-plc/go-didplc/didplc/syntax"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -176,7 +175,7 @@ func TestCreatePLC(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = syntax.ParseDID(did)
+	_, err = ParseDID(did)
 	assert.NoError(err)
 
 	le := LogEntry{
