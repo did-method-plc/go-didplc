@@ -102,7 +102,7 @@ func (c *Client) Submit(ctx context.Context, did string, op Operation) error {
 	}
 
 	var body io.Reader
-	b, err := json.Marshal(op)
+	b, err := json.Marshal(op, json.Deterministic(true))
 	if err != nil {
 		return err
 	}
