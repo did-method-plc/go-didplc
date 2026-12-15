@@ -108,11 +108,11 @@ type OpEnum struct {
 var ErrNotGenesisOp = errors.New("not a genesis PLC operation")
 var ErrNotSignedOp = errors.New("not a signed PLC operation")
 
+// Returns empty [cid.Cid] if there are any CBOR encoding errors.
 func (op *RegularOp) CID() cid.Cid {
 	c, err := drisl.CidForValue(op)
 	if err != nil {
-		// NOTE: consider changing function signature to return err?
-		return cid.EmptyCid
+		return cid.Cid{}
 	}
 	return c
 }
@@ -273,11 +273,11 @@ func (op *RegularOp) AsOpEnum() *OpEnum {
 	return &OpEnum{Regular: op}
 }
 
+// Returns empty [cid.Cid] if there are any CBOR encoding errors.
 func (op *LegacyOp) CID() cid.Cid {
 	c, err := drisl.CidForValue(op)
 	if err != nil {
-		// NOTE: consider changing function signature to return err?
-		return cid.EmptyCid
+		return cid.Cid{}
 	}
 	return c
 }
@@ -400,11 +400,11 @@ func (op *LegacyOp) AsOpEnum() *OpEnum {
 	return &OpEnum{Legacy: op}
 }
 
+// Returns empty [cid.Cid] if there are any CBOR encoding errors.
 func (op *TombstoneOp) CID() cid.Cid {
 	c, err := drisl.CidForValue(op)
 	if err != nil {
-		// NOTE: consider changing function signature to return err?
-		return cid.EmptyCid
+		return cid.Cid{}
 	}
 	return c
 }
