@@ -109,7 +109,7 @@ func main() {
 }
 
 func printJSON(obj any) error {
-	jsonBytes, err := json.Marshal(obj, jsontext.WithIndent("  "), json.Deterministic(true), json.Deterministic(true))
+	jsonBytes, err := json.Marshal(obj, jsontext.WithIndent("  "), json.Deterministic(true))
 	if err != nil {
 		return err
 	}
