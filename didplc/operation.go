@@ -15,6 +15,11 @@ import (
 	cbor "github.com/ipfs/go-ipld-cbor"
 )
 
+var strictJSON = json.JoinOptions(
+	json.RejectUnknownMembers(true),
+	json.MatchCaseInsensitiveNames(false),
+)
+
 // Interface implemented by all operation types.
 type Operation interface {
 	// CID of the full (signed) operation
@@ -497,13 +502,13 @@ func (o *OpEnum) UnmarshalJSON(b []byte) error {
 	switch typ {
 	case "plc_operation":
 		o.Regular = &RegularOp{}
-		return json.Unmarshal(b, o.Regular)
+		return json.Unmarshal(b, o.Regular, strictJSON)
 	case "create":
 		o.Legacy = &LegacyOp{}
-		return json.Unmarshal(b, o.Legacy)
+		return json.Unmarshal(b, o.Legacy, strictJSON)
 	case "plc_tombstone":
 		o.Tombstone = &TombstoneOp{}
-		return json.Unmarshal(b, o.Tombstone)
+		return json.Unmarshal(b, o.Tombstone, strictJSON)
 	default:
 		return fmt.Errorf("unexpected operation type: %s", typ)
 	}
