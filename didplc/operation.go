@@ -4,7 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/base32"
 	"encoding/base64"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"strings"
@@ -13,6 +13,11 @@ import (
 
 	"github.com/ipfs/go-cid"
 	cbor "github.com/ipfs/go-ipld-cbor"
+)
+
+var strictJSON = json.JoinOptions(
+	json.RejectUnknownMembers(true),
+	json.MatchCaseInsensitiveNames(false),
 )
 
 // Interface implemented by all operation types.
@@ -474,11 +479,11 @@ func (op *TombstoneOp) AsOpEnum() *OpEnum {
 
 func (o *OpEnum) MarshalJSON() ([]byte, error) {
 	if o.Regular != nil {
-		return json.Marshal(o.Regular)
+		return json.Marshal(o.Regular, json.Deterministic(true))
 	} else if o.Legacy != nil {
-		return json.Marshal(o.Legacy)
+		return json.Marshal(o.Legacy, json.Deterministic(true))
 	} else if o.Tombstone != nil {
-		return json.Marshal(o.Tombstone)
+		return json.Marshal(o.Tombstone, json.Deterministic(true))
 	}
 	return nil, fmt.Errorf("can't marshal empty OpEnum")
 }
@@ -497,13 +502,13 @@ func (o *OpEnum) UnmarshalJSON(b []byte) error {
 	switch typ {
 	case "plc_operation":
 		o.Regular = &RegularOp{}
-		return json.Unmarshal(b, o.Regular)
+		return json.Unmarshal(b, o.Regular, strictJSON)
 	case "create":
 		o.Legacy = &LegacyOp{}
-		return json.Unmarshal(b, o.Legacy)
+		return json.Unmarshal(b, o.Legacy, strictJSON)
 	case "plc_tombstone":
 		o.Tombstone = &TombstoneOp{}
-		return json.Unmarshal(b, o.Tombstone)
+		return json.Unmarshal(b, o.Tombstone, strictJSON)
 	default:
 		return fmt.Errorf("unexpected operation type: %s", typ)
 	}
