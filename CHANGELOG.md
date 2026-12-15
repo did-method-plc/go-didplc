@@ -6,9 +6,12 @@ is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [UNRELEASED]
 
+This release contains a minor breaking API change: CID types in the public SDK interface changed from `go-cid` to `go-dasl/cid`.
+
 ### Changed
 
 - improve JSON encoding strictness with `encoding/json/v2`, deterministic key ordering, and reject unknown fields in ops
+- switch from IPFS/IPLD ecosystem DAG-CBOR and CID packages to DASL ecosystem DRISL and CID packages
 
 ## [0.2.3] - 2026-12-14
 
