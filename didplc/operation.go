@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/bluesky-social/indigo/atproto/atcrypto"
+	"github.com/did-method-plc/go-didplc/didplc/crypto"
 
 	"github.com/ipfs/go-cid"
 	cbor "github.com/ipfs/go-ipld-cbor"
@@ -35,9 +35,9 @@ type Operation interface {
 	// returns the DID for a genesis op (errors if this op is not a genesis op, or is not signed)
 	DID() (string, error)
 	// signs the object in-place
-	Sign(priv atcrypto.PrivateKey) error
-	// verifiy signature. returns atcrypto.ErrInvalidSignature if appropriate
-	VerifySignature(pub atcrypto.PublicKey) error
+	Sign(priv crypto.PrivateKey) error
+	// verifiy signature. returns crypto.ErrInvalidSignature if appropriate
+	VerifySignature(pub crypto.PublicKey) error
 	// returns a DID doc
 	Doc(did string) (Doc, error)
 	// logical equivalent of RotationKeys for any op type
@@ -179,7 +179,7 @@ func (op *RegularOp) DID() (string, error) {
 	return "did:plc:" + strings.ToLower(suffix), nil
 }
 
-func signOp(op Operation, priv atcrypto.PrivateKey) (string, error) {
+func signOp(op Operation, priv crypto.PrivateKey) (string, error) {
 	b := op.UnsignedCBORBytes()
 	sig, err := priv.HashAndSign(b)
 	if err != nil {
@@ -189,7 +189,7 @@ func signOp(op Operation, priv atcrypto.PrivateKey) (string, error) {
 	return b64, nil
 }
 
-func (op *RegularOp) Sign(priv atcrypto.PrivateKey) error {
+func (op *RegularOp) Sign(priv crypto.PrivateKey) error {
 	sig, err := signOp(op, priv)
 	if err != nil {
 		return err
@@ -198,7 +198,7 @@ func (op *RegularOp) Sign(priv atcrypto.PrivateKey) error {
 	return nil
 }
 
-func verifySigOp(op Operation, pub atcrypto.PublicKey, sig *string) error {
+func verifySigOp(op Operation, pub crypto.PublicKey, sig *string) error {
 	if sig == nil || *sig == "" {
 		return fmt.Errorf("can't verify empty signature")
 	}
@@ -224,7 +224,7 @@ func VerifySignatureAny(op Operation, didKeys []string) (int, error) {
 		return -1, fmt.Errorf("no keys to verify against")
 	}
 	for idx, dk := range didKeys {
-		pub, err := atcrypto.ParsePublicDIDKey(dk)
+		pub, err := crypto.ParsePublicDIDKey(dk)
 		if err != nil {
 			return -1, err
 		}
@@ -232,14 +232,14 @@ func VerifySignatureAny(op Operation, didKeys []string) (int, error) {
 		if nil == err {
 			return idx, nil
 		}
-		if err != atcrypto.ErrInvalidSignature {
+		if err != crypto.ErrInvalidSignature {
 			return -1, err
 		}
 	}
-	return -1, atcrypto.ErrInvalidSignature
+	return -1, crypto.ErrInvalidSignature
 }
 
-func (op *RegularOp) VerifySignature(pub atcrypto.PublicKey) error {
+func (op *RegularOp) VerifySignature(pub crypto.PublicKey) error {
 	return verifySigOp(op, pub, op.Sig)
 }
 
@@ -254,7 +254,7 @@ func (op *RegularOp) Doc(did string) (Doc, error) {
 	}
 	vm := []DocVerificationMethod{}
 	for name, didKey := range op.VerificationMethods {
-		pub, err := atcrypto.ParsePublicDIDKey(didKey)
+		pub, err := crypto.ParsePublicDIDKey(didKey)
 		if err != nil {
 			return Doc{}, err
 		}
@@ -338,7 +338,7 @@ func (op *LegacyOp) DID() (string, error) {
 	return "did:plc:" + strings.ToLower(suffix), nil
 }
 
-func (op *LegacyOp) Sign(priv atcrypto.PrivateKey) error {
+func (op *LegacyOp) Sign(priv crypto.PrivateKey) error {
 	sig, err := signOp(op, priv)
 	if err != nil {
 		return err
@@ -347,7 +347,7 @@ func (op *LegacyOp) Sign(priv atcrypto.PrivateKey) error {
 	return nil
 }
 
-func (op *LegacyOp) VerifySignature(pub atcrypto.PublicKey) error {
+func (op *LegacyOp) VerifySignature(pub crypto.PublicKey) error {
 	return verifySigOp(op, pub, op.Sig)
 }
 
@@ -448,7 +448,7 @@ func (op *TombstoneOp) DID() (string, error) {
 	return "", ErrNotGenesisOp
 }
 
-func (op *TombstoneOp) Sign(priv atcrypto.PrivateKey) error {
+func (op *TombstoneOp) Sign(priv crypto.PrivateKey) error {
 	sig, err := signOp(op, priv)
 	if err != nil {
 		return err
@@ -457,7 +457,7 @@ func (op *TombstoneOp) Sign(priv atcrypto.PrivateKey) error {
 	return nil
 }
 
-func (op *TombstoneOp) VerifySignature(pub atcrypto.PublicKey) error {
+func (op *TombstoneOp) VerifySignature(pub crypto.PublicKey) error {
 	return verifySigOp(op, pub, op.Sig)
 }
 

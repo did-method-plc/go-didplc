@@ -9,9 +9,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/bluesky-social/indigo/atproto/atcrypto"
-	"github.com/bluesky-social/indigo/atproto/syntax"
 	"github.com/did-method-plc/go-didplc/didplc"
+	"github.com/did-method-plc/go-didplc/didplc/crypto"
 
 	"github.com/urfave/cli/v3"
 )
@@ -123,7 +122,7 @@ func runResolve(ctx context.Context, cmd *cli.Command) error {
 		return fmt.Errorf("need to provide DID as an argument")
 	}
 
-	did, err := syntax.ParseDID(s)
+	did, err := didplc.ParseDID(s)
 	if err != nil {
 		return err
 	}
@@ -132,7 +131,7 @@ func runResolve(ctx context.Context, cmd *cli.Command) error {
 		DirectoryURL: cmd.String("plc-host"),
 		UserAgent:    PLCLI_USER_AGENT,
 	}
-	doc, err := c.Resolve(ctx, did.String())
+	doc, err := c.Resolve(ctx, did)
 	if err != nil {
 		return err
 	}
@@ -165,11 +164,10 @@ func runSubmit(ctx context.Context, cmd *cli.Command) error {
 		// else, did string will be computed after signing
 	} else {
 		// it's already a string, but we round-trip it to make sure it's well-formed
-		parsed_did, err := syntax.ParseDID(s)
+		did_string, err = didplc.ParseDID(s)
 		if err != nil {
 			return err
 		}
-		did_string = parsed_did.String()
 	}
 
 	if !op.IsSigned() {
@@ -177,7 +175,7 @@ func runSubmit(ctx context.Context, cmd *cli.Command) error {
 		if privStr == "" {
 			return fmt.Errorf("operation is not signed and no privte key provided")
 		}
-		priv, err := atcrypto.ParsePrivateMultibase(privStr)
+		priv, err := crypto.ParsePrivateMultibase(privStr)
 		if err != nil {
 			return err
 		}
@@ -208,7 +206,7 @@ func fetchOplog(ctx context.Context, cmd *cli.Command) ([]didplc.OpEnum, error) 
 		return nil, fmt.Errorf("need to provide DID as an argument")
 	}
 
-	did, err := syntax.ParseDID(s)
+	did, err := didplc.ParseDID(s)
 	if err != nil {
 		return nil, err
 	}
@@ -217,7 +215,7 @@ func fetchOplog(ctx context.Context, cmd *cli.Command) ([]didplc.OpEnum, error) 
 		DirectoryURL: cmd.String("plc-host"),
 		UserAgent:    PLCLI_USER_AGENT,
 	}
-	entries, err := c.OpLog(ctx, did.String())
+	entries, err := c.OpLog(ctx, did)
 	if err != nil {
 		return nil, err
 	}
@@ -239,7 +237,7 @@ func fetchAuditlog(ctx context.Context, cmd *cli.Command) ([]didplc.LogEntry, er
 		return nil, fmt.Errorf("need to provide DID as an argument")
 	}
 
-	did, err := syntax.ParseDID(s)
+	did, err := didplc.ParseDID(s)
 	if err != nil {
 		return nil, err
 	}
@@ -248,7 +246,7 @@ func fetchAuditlog(ctx context.Context, cmd *cli.Command) ([]didplc.LogEntry, er
 		DirectoryURL: cmd.String("plc-host"),
 		UserAgent:    PLCLI_USER_AGENT,
 	}
-	entries, err := c.AuditLog(ctx, did.String())
+	entries, err := c.AuditLog(ctx, did)
 	if err != nil {
 		return nil, err
 	}
@@ -283,13 +281,13 @@ func runKeyGen(ctx context.Context, cmd *cli.Command) error {
 	t := cmd.String("type")
 	switch t {
 	case "K-256", "K256", "k256":
-		privkey, err := atcrypto.GeneratePrivateKeyK256()
+		privkey, err := crypto.GeneratePrivateKeyK256()
 		if err != nil {
 			return err
 		}
 		fmt.Println(privkey.Multibase())
 	case "P-256", "P256", "p256":
-		privkey, err := atcrypto.GeneratePrivateKeyP256()
+		privkey, err := crypto.GeneratePrivateKeyP256()
 		if err != nil {
 			return err
 		}
@@ -305,7 +303,7 @@ func runDerivePubkey(ctx context.Context, cmd *cli.Command) error {
 	if privStr == "" {
 		return fmt.Errorf("private key is required")
 	}
-	privkey, err := atcrypto.ParsePrivateMultibase(privStr)
+	privkey, err := crypto.ParsePrivateMultibase(privStr)
 	if err != nil {
 		return err
 	}

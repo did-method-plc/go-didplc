@@ -7,8 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bluesky-social/indigo/atproto/atcrypto"
-	"github.com/bluesky-social/indigo/atproto/syntax"
+	"github.com/did-method-plc/go-didplc/didplc/crypto"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -143,7 +142,7 @@ func TestAuditLogInvalidTombstoneUpdate(t *testing.T) {
 func TestCreatePLC(t *testing.T) {
 	assert := assert.New(t)
 
-	priv, err := atcrypto.GeneratePrivateKeyP256()
+	priv, err := crypto.GeneratePrivateKeyP256()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -176,7 +175,7 @@ func TestCreatePLC(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = syntax.ParseDID(did)
+	_, err = ParseDID(did)
 	assert.NoError(err)
 
 	le := LogEntry{
@@ -184,7 +183,7 @@ func TestCreatePLC(t *testing.T) {
 		Operation: OpEnum{Regular: &op},
 		CID:       op.CID().String(),
 		Nullified: false,
-		CreatedAt: syntax.DatetimeNow().String(),
+		CreatedAt: datetimeNow(),
 	}
 	assert.NoError(le.Validate())
 

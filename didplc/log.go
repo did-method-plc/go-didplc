@@ -3,8 +3,6 @@ package didplc
 import (
 	"context"
 	"fmt"
-
-	"github.com/bluesky-social/indigo/atproto/syntax"
 )
 
 type LogEntry struct {
@@ -66,11 +64,10 @@ func VerifyOpLog(entries []LogEntry) error {
 			return fmt.Errorf("invalid operation type")
 		}
 
-		datetime, err := syntax.ParseDatetime(oe.CreatedAt)
+		timestamp, err := parseDatetimeTime(oe.CreatedAt)
 		if err != nil {
 			return err
 		}
-		timestamp := datetime.Time()
 
 		po, err := VerifyOperation(ctx, mos, did, op, timestamp)
 		if err != nil {
