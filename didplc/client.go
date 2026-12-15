@@ -28,6 +28,7 @@ var (
 
 // turn a non-200 HTTP response into a descriptive error, and log the body
 func processErrorResponse(resp *http.Response, msg string) error {
+	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusNotFound {
 		return ErrDIDNotFound
 	}
