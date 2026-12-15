@@ -26,3 +26,4 @@ test-coverage.out
 !.golangci.yaml
 
 /plcli
+/plc-replica
