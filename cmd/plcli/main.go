@@ -9,9 +9,9 @@ import (
 	"os"
 
 	"github.com/did-method-plc/go-didplc/didplc"
+	"github.com/did-method-plc/go-didplc/didplc/crypto"
 	"github.com/did-method-plc/go-didplc/didplc/syntax"
 
-	"github.com/bluesky-social/indigo/atproto/atcrypto"
 	"github.com/urfave/cli/v3"
 )
 
@@ -172,7 +172,7 @@ func runSubmit(ctx context.Context, cmd *cli.Command) error {
 		if privStr == "" {
 			return fmt.Errorf("operation is not signed and no privte key provided")
 		}
-		priv, err := atcrypto.ParsePrivateMultibase(privStr)
+		priv, err := crypto.ParsePrivateMultibase(privStr)
 		if err != nil {
 			return err
 		}
@@ -288,13 +288,13 @@ func runKeyGen(ctx context.Context, cmd *cli.Command) error {
 	t := cmd.String("type")
 	switch t {
 	case "K-256", "K256", "k256":
-		privkey, err := atcrypto.GeneratePrivateKeyK256()
+		privkey, err := crypto.GeneratePrivateKeyK256()
 		if err != nil {
 			return err
 		}
 		fmt.Println(privkey.Multibase())
 	case "P-256", "P256", "p256":
-		privkey, err := atcrypto.GeneratePrivateKeyP256()
+		privkey, err := crypto.GeneratePrivateKeyP256()
 		if err != nil {
 			return err
 		}
@@ -310,7 +310,7 @@ func runDerivePubkey(ctx context.Context, cmd *cli.Command) error {
 	if privStr == "" {
 		return fmt.Errorf("private key is required")
 	}
-	privkey, err := atcrypto.ParsePrivateMultibase(privStr)
+	privkey, err := crypto.ParsePrivateMultibase(privStr)
 	if err != nil {
 		return err
 	}

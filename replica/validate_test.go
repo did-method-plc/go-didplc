@@ -5,16 +5,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bluesky-social/indigo/atproto/atcrypto"
 	"github.com/did-method-plc/go-didplc/didplc"
+	"github.com/did-method-plc/go-didplc/didplc/crypto"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 // helper: generate a key pair and return the private key and its did:key string
-func generateKey(t *testing.T) (atcrypto.PrivateKey, string) {
+func generateKey(t *testing.T) (crypto.PrivateKey, string) {
 	t.Helper()
-	priv, err := atcrypto.GeneratePrivateKeyP256()
+	priv, err := crypto.GeneratePrivateKeyP256()
 	require.NoError(t, err)
 	pub, err := priv.PublicKey()
 	require.NoError(t, err)
@@ -22,7 +23,7 @@ func generateKey(t *testing.T) (atcrypto.PrivateKey, string) {
 }
 
 // helper: create a signed genesis RegularOp and return it along with the computed DID
-func createGenesis(t *testing.T, priv atcrypto.PrivateKey, rotationKeys []string) (*didplc.RegularOp, string) {
+func createGenesis(t *testing.T, priv crypto.PrivateKey, rotationKeys []string) (*didplc.RegularOp, string) {
 	t.Helper()
 	pub, err := priv.PublicKey()
 	require.NoError(t, err)
@@ -48,7 +49,7 @@ func createGenesis(t *testing.T, priv atcrypto.PrivateKey, rotationKeys []string
 }
 
 // helper: create a signed update RegularOp that chains after prevCID
-func createUpdate(t *testing.T, priv atcrypto.PrivateKey, rotationKeys []string, prevCID string) *didplc.RegularOp {
+func createUpdate(t *testing.T, priv crypto.PrivateKey, rotationKeys []string, prevCID string) *didplc.RegularOp {
 	t.Helper()
 	pub, err := priv.PublicKey()
 	require.NoError(t, err)

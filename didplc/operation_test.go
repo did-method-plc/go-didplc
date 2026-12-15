@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/did-method-plc/go-didplc/didplc/crypto"
 	"github.com/did-method-plc/go-didplc/didplc/syntax"
 
-	"github.com/bluesky-social/indigo/atproto/atcrypto"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -143,7 +143,7 @@ func TestAuditLogInvalidTombstoneUpdate(t *testing.T) {
 func TestCreatePLC(t *testing.T) {
 	assert := assert.New(t)
 
-	priv, err := atcrypto.GeneratePrivateKeyP256()
+	priv, err := crypto.GeneratePrivateKeyP256()
 	if err != nil {
 		t.Fatal(err)
 	}
