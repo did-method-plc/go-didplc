@@ -2,7 +2,6 @@ package syntax
 
 import (
 	"errors"
-	"fmt"
 	"regexp"
 	"strings"
 	"time"
@@ -12,7 +11,7 @@ const (
 	// Preferred atproto Datetime string syntax, for use with [time.Format].
 	//
 	// Note that *parsing* syntax is more flexible.
-	AtprotoDatetimeLayout = "2006-01-02T15:04:05.999Z"
+	datetimeLayout = "2006-01-02T15:04:05.999Z"
 )
 
 // Represents the a Datetime in string format, as would pass Lexicon syntax validation: the intersection of RFC-3339 and ISO-8601 syntax.
@@ -61,39 +60,6 @@ func ParseDatetimeTime(raw string) (time.Time, error) {
 	return d.Time(), nil
 }
 
-// Similar to ParseDatetime, but more flexible about some parsing.
-//
-// Note that this may mutate the internal string, so a round-trip will fail. This is intended for working with legacy/broken records, not to be used in an ongoing way.
-var hasTimezoneRegex = regexp.MustCompile(`^.*(([+-]\d\d:?\d\d)|[a-zA-Z])$`)
-
-func ParseDatetimeLenient(raw string) (Datetime, error) {
-	// fast path: it is a valid overall datetime
-	valid, err := ParseDatetime(raw)
-	if nil == err {
-		return valid, nil
-	}
-
-	if strings.HasSuffix(raw, "-00:00") {
-		return ParseDatetime(strings.Replace(raw, "-00:00", "+00:00", 1))
-	}
-	if strings.HasSuffix(raw, "-0000") {
-		return ParseDatetime(strings.Replace(raw, "-0000", "+00:00", 1))
-	}
-	if strings.HasSuffix(raw, "+0000") {
-		return ParseDatetime(strings.Replace(raw, "+0000", "+00:00", 1))
-	}
-
-	// try adding timezone if it is missing
-	if !hasTimezoneRegex.MatchString(raw) {
-		withTZ, err := ParseDatetime(raw + "Z")
-		if nil == err {
-			return withTZ, nil
-		}
-	}
-
-	return "", fmt.Errorf("Datetime could not be parsed, even leniently: %v", err)
-}
-
 // Parses the Datetime string in to a golang [time.Time].
 //
 // This method assumes that [ParseDatetime] was used to create the Datetime, which already verified parsing, and thus that [time.Parse] will always succeed. In the event of an error, zero/nil will be returned.
@@ -109,22 +75,9 @@ func (d Datetime) Time() time.Time {
 // Creates a new valid Datetime string matching the current time, in preferred syntax.
 func DatetimeNow() Datetime {
 	t := time.Now().UTC()
-	return Datetime(t.Format(AtprotoDatetimeLayout))
+	return Datetime(t.Format(datetimeLayout))
 }
 
 func (d Datetime) String() string {
 	return string(d)
-}
-
-func (d Datetime) MarshalText() ([]byte, error) {
-	return []byte(d.String()), nil
-}
-
-func (d *Datetime) UnmarshalText(text []byte) error {
-	datetime, err := ParseDatetime(string(text))
-	if err != nil {
-		return err
-	}
-	*d = datetime
-	return nil
 }
