@@ -1,4 +1,4 @@
-package syntax
+package didplc
 
 import (
 	"testing"
@@ -9,7 +9,7 @@ import (
 func TestDatetimeNow(t *testing.T) {
 	assert := assert.New(t)
 
-	dt := DatetimeNow()
-	_, err := ParseDatetimeTime(dt.String())
+	dt := datetimeNow()
+	_, err := parseDatetimeTime(dt)
 	assert.NoError(err)
 }

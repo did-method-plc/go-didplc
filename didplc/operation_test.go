@@ -184,7 +184,7 @@ func TestCreatePLC(t *testing.T) {
 		Operation: OpEnum{Regular: &op},
 		CID:       op.CID().String(),
 		Nullified: false,
-		CreatedAt: syntax.DatetimeNow().String(),
+		CreatedAt: datetimeNow(),
 	}
 	assert.NoError(le.Validate())
 
