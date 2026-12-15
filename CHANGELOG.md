@@ -4,7 +4,7 @@
 All notable changes to this project will be documented in this file. The format
 is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [UNRELEASED]
+## [0.3.0] - 2026-12-15
 
 This release contains a minor breaking API change: CID types in the public SDK interface changed from `go-cid` to `go-dasl/cid`.
 
