@@ -8,10 +8,10 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/bluesky-social/indigo/atproto/atcrypto"
-	"github.com/bluesky-social/indigo/atproto/syntax"
 	"github.com/did-method-plc/go-didplc/didplc"
+	"github.com/did-method-plc/go-didplc/didplc/syntax"
 
+	"github.com/bluesky-social/indigo/atproto/atcrypto"
 	"github.com/urfave/cli/v3"
 )
 

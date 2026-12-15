@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bluesky-social/indigo/atproto/atcrypto"
-	"github.com/bluesky-social/indigo/atproto/syntax"
+	"github.com/did-method-plc/go-didplc/didplc/syntax"
 
+	"github.com/bluesky-social/indigo/atproto/atcrypto"
 	"github.com/stretchr/testify/assert"
 )
 
