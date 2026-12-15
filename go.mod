@@ -1,11 +1,9 @@
 module github.com/did-method-plc/go-didplc
 
-go 1.26.0
-
-toolchain go1.26.10
+go 1.27.3
 
 require (
-	github.com/bluesky-social/indigo v0.0.0-20261008172615-402ebae3bcb6
+	github.com/bluesky-social/indigo v0.0.0-20261214211523-cec4b30e1f7b
 	github.com/carlmjohnson/versioninfo v0.22.5
 	github.com/emirpasic/gods v1.18.1
 	github.com/gorilla/websocket v1.5.3
@@ -73,7 +71,7 @@ require (
 	go.yaml.in/yaml/v2 v2.4.3 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
-	golang.org/x/net v0.59.0 // indirect
+	golang.org/x/net v0.60.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
 	golang.org/x/xerrors v0.0.0-20240903120638-7835f813f4da // indirect
