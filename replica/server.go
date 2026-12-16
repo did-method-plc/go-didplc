@@ -55,6 +55,36 @@ func NewServer(store *GormOpStore, state *ReplicaState, addr string, logger *slo
 	}
 }
 
+// Allow Cors for GET requests
+func CORSGet(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+
+		switch r.Method {
+		case http.MethodGet, http.MethodHead:
+			h.Set("Access-Control-Allow-Origin", "*")
+			next.ServeHTTP(w, r)
+			return
+
+		case http.MethodOptions:
+			reqMethod := r.Header.Get("Access-Control-Request-Method")
+			if r.Header.Get("Origin") != "" && (reqMethod == http.MethodGet || reqMethod == http.MethodHead) {
+				h.Set("Access-Control-Allow-Origin", "*")
+				h.Set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+				if reqHeaders := r.Header.Get("Access-Control-Request-Headers"); reqHeaders != "" {
+					h.Set("Access-Control-Allow-Headers", reqHeaders)
+				}
+				h.Set("Access-Control-Max-Age", "86400")
+				h.Add("Vary", "Access-Control-Request-Headers")
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
 // Run starts the HTTP server (blocking). It shuts down gracefully when ctx is cancelled.
 func (s *Server) Run(ctx context.Context) error {
 	mux := http.NewServeMux()
@@ -66,7 +96,7 @@ func (s *Server) Run(ctx context.Context) error {
 	mux.HandleFunc("GET /{did}", s.handleDIDDoc)
 	mux.HandleFunc("GET /{$}", s.handleIndex)
 
-	handler := otelhttp.NewHandler(mux, "")
+	handler := CORSGet(otelhttp.NewHandler(mux, ""))
 
 	srv := &http.Server{Addr: s.addr, Handler: handler}
 	go func() {
