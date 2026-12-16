@@ -2,7 +2,7 @@ package replica
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -140,7 +140,7 @@ func formatTimestamp(t time.Time) string {
 // If marshaling fails, it sends a 500 error. If writing fails, it logs the error.
 // Optional extra headers are set before writing the response.
 func (s *Server) writeJSON(w http.ResponseWriter, contentType string, v any, extraHeaders ...http.Header) {
-	data, err := json.Marshal(v)
+	data, err := json.Marshal(v, json.Deterministic(true))
 	if err != nil {
 		s.writeJSONError(w, fmt.Sprintf("error encoding response: %v", err), http.StatusInternalServerError)
 		return
@@ -162,7 +162,7 @@ func (s *Server) writeJSON(w http.ResponseWriter, contentType string, v any, ext
 func (s *Server) writeJSONError(w http.ResponseWriter, message string, status int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	if err := json.NewEncoder(w).Encode(map[string]string{"message": message}); err != nil {
+	if err := json.MarshalWrite(w, map[string]string{"message": message}, json.Deterministic(true)); err != nil {
 		s.logger.Error("failed to encode error response", "err", err)
 	}
 }

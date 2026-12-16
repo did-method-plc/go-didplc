@@ -3,7 +3,7 @@ package didplc
 import (
 	"bytes"
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -28,6 +28,7 @@ var (
 
 // turn a non-200 HTTP response into a descriptive error, and log the body
 func processErrorResponse(resp *http.Response, msg string) error {
+	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusNotFound {
 		return ErrDIDNotFound
 	}
@@ -81,9 +82,10 @@ func (c *Client) Resolve(ctx context.Context, did string) (*Doc, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer resp.Body.Close()
 
 	var doc Doc
-	if err := json.NewDecoder(resp.Body).Decode(&doc); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &doc); err != nil {
 		return nil, fmt.Errorf("failed parse of did:plc document JSON: %w", err)
 	}
 	return &doc, nil
@@ -101,7 +103,7 @@ func (c *Client) Submit(ctx context.Context, did string, op Operation) error {
 	}
 
 	var body io.Reader
-	b, err := json.Marshal(op)
+	b, err := json.Marshal(op, json.Deterministic(true))
 	if err != nil {
 		return err
 	}
@@ -126,6 +128,7 @@ func (c *Client) Submit(ctx context.Context, did string, op Operation) error {
 	if resp.StatusCode != http.StatusOK {
 		return processErrorResponse(resp, "failed did:plc operation submission")
 	}
+	resp.Body.Close()
 
 	return nil
 }
@@ -140,9 +143,10 @@ func (c *Client) OpLog(ctx context.Context, did string) ([]OpEnum, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer resp.Body.Close()
 
 	var entries []OpEnum
-	if err := json.NewDecoder(resp.Body).Decode(&entries); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &entries); err != nil {
 		return nil, fmt.Errorf("failed parse of did:plc op log JSON: %w", err)
 	}
 	return entries, nil
@@ -158,9 +162,10 @@ func (c *Client) AuditLog(ctx context.Context, did string) ([]LogEntry, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer resp.Body.Close()
 
 	var entries []LogEntry
-	if err := json.NewDecoder(resp.Body).Decode(&entries); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &entries); err != nil {
 		return nil, fmt.Errorf("failed parse of did:plc audit log JSON: %w", err)
 	}
 	return entries, nil

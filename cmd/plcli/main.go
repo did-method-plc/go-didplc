@@ -2,7 +2,8 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"io"
 	"log/slog"
@@ -107,6 +108,15 @@ func main() {
 	}
 }
 
+func printJSON(obj any) error {
+	jsonBytes, err := json.Marshal(obj, jsontext.WithIndent("  "), json.Deterministic(true))
+	if err != nil {
+		return err
+	}
+	fmt.Println(string(jsonBytes))
+	return nil
+}
+
 func runResolve(ctx context.Context, cmd *cli.Command) error {
 	s := cmd.Args().First()
 	if s == "" {
@@ -126,12 +136,7 @@ func runResolve(ctx context.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	jsonBytes, err := json.MarshalIndent(&doc, "", "  ")
-	if err != nil {
-		return err
-	}
-	fmt.Println(string(jsonBytes))
-	return nil
+	return printJSON(&doc)
 }
 
 func runSubmit(ctx context.Context, cmd *cli.Command) error {
@@ -225,12 +230,7 @@ func runOpLog(ctx context.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	jsonBytes, err := json.MarshalIndent(&entries, "", "  ")
-	if err != nil {
-		return err
-	}
-	fmt.Println(string(jsonBytes))
-	return nil
+	return printJSON(&entries)
 }
 
 func fetchAuditlog(ctx context.Context, cmd *cli.Command) ([]didplc.LogEntry, error) {
@@ -261,12 +261,7 @@ func runAuditLog(ctx context.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	jsonBytes, err := json.MarshalIndent(&entries, "", "  ")
-	if err != nil {
-		return err
-	}
-	fmt.Println(string(jsonBytes))
-	return nil
+	return printJSON(&entries)
 }
 
 func runVerify(ctx context.Context, cmd *cli.Command) error {
