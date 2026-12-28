@@ -271,7 +271,7 @@ func (op *RegularOp) PrevCIDStr() string {
 	if op.Prev == nil {
 		return ""
 	}
-	return *op.Prev
+	return canonicalCIDStr(*op.Prev)
 }
 
 func (op *RegularOp) AsOpEnum() *OpEnum {
@@ -398,7 +398,7 @@ func (op *LegacyOp) PrevCIDStr() string {
 	if op.Prev == nil {
 		return ""
 	}
-	return *op.Prev
+	return canonicalCIDStr(*op.Prev)
 }
 
 func (op *LegacyOp) AsOpEnum() *OpEnum {
@@ -469,7 +469,7 @@ func (op *TombstoneOp) EquivalentRotationKeys() []string {
 }
 
 func (op *TombstoneOp) PrevCIDStr() string {
-	return op.Prev
+	return canonicalCIDStr(op.Prev)
 }
 
 func (op *TombstoneOp) AsOpEnum() *OpEnum {
